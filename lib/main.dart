@@ -1,8 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'data/message_repository.dart';
 import 'data/profile_store.dart';
 import 'firebase_options.dart';
+import 'screens/comment_page.dart';
 import 'screens/nickname_page.dart';
 
 Future<void> main() async {
@@ -19,6 +21,7 @@ Future<void> main() async {
     runApp(
       CommentApp(
         profileStore: profileStore,
+        messageRepository: FirestoreMessageRepository(),
         initialNickname: nickname,
         tag: tag,
       ),
@@ -54,11 +57,13 @@ class CommentApp extends StatefulWidget {
   const CommentApp({
     super.key,
     required this.profileStore,
+    required this.messageRepository,
     required this.tag,
     this.initialNickname,
   });
 
   final ProfileStore profileStore;
+  final MessageRepository messageRepository;
   final String tag;
   final String? initialNickname;
 
@@ -71,6 +76,7 @@ class _CommentAppState extends State<CommentApp> {
 
   Future<void> _saveNickname(String nickname) async {
     await widget.profileStore.setNickname(nickname);
+    if (!mounted) return;
     setState(() => _nickname = nickname);
   }
 
@@ -82,10 +88,11 @@ class _CommentAppState extends State<CommentApp> {
       debugShowCheckedModeBanner: false,
       home: nickname == null
           ? NicknamePage(tag: widget.tag, onSubmitted: _saveNickname)
-          // Temporary placeholder; replaced by the chat screen in Step 7.
-          : Scaffold(
-              appBar: AppBar(title: const Text('Comment List')),
-              body: Center(child: Text('Hello, $nickname #${widget.tag}')),
+          : CommentPage(
+              repository: widget.messageRepository,
+              nickname: nickname,
+              tag: widget.tag,
+              onNicknameChanged: _saveNickname,
             ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/profile_store.dart';
 
@@ -35,9 +36,11 @@ class _NicknamePageState extends State<NicknamePage> {
       await widget.onSubmitted(_controller.text.trim());
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save nickname')),
-        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Could not save nickname')),
+          );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -64,7 +67,22 @@ class _NicknamePageState extends State<NicknamePage> {
               TextFormField(
                 controller: _controller,
                 autofocus: true,
-                maxLength: maxNicknameLength,
+                // Counted in UTF-16 units like validateNickname and the
+                // Firestore rules (TextField.maxLength would count emoji as 1).
+                inputFormatters: [
+                  TextInputFormatter.withFunction(
+                    (oldValue, newValue) =>
+                        newValue.text.length <= maxNicknameLength
+                        ? newValue
+                        : oldValue,
+                  ),
+                ],
+                buildCounter: (
+                  context, {
+                  required currentLength,
+                  required isFocused,
+                  maxLength,
+                }) => Text('${_controller.text.length}/$maxNicknameLength'),
                 decoration: const InputDecoration(
                   labelText: 'Nickname',
                   border: OutlineInputBorder(),
