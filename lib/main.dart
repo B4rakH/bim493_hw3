@@ -7,15 +7,47 @@ import 'screens/nickname_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
-  final profileStore = SharedPrefsProfileStore();
-  final nickname = await profileStore.getNickname();
-  final tag = await profileStore.getTag();
+    final profileStore = SharedPrefsProfileStore();
+    final nickname = await profileStore.getNickname();
+    final tag = await profileStore.getTag();
 
-  runApp(
-    CommentApp(profileStore: profileStore, initialNickname: nickname, tag: tag),
-  );
+    runApp(
+      CommentApp(
+        profileStore: profileStore,
+        initialNickname: nickname,
+        tag: tag,
+      ),
+    );
+  } catch (error) {
+    runApp(StartupErrorApp(error: error));
+  }
+}
+
+/// Shown instead of a frozen splash screen if initialization fails.
+class StartupErrorApp extends StatelessWidget {
+  const StartupErrorApp({super.key, required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Comment List',
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Comment List')),
+        body: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Text('Could not start the app.\n\n$error'),
+        ),
+      ),
+    );
+  }
 }
 
 class CommentApp extends StatefulWidget {

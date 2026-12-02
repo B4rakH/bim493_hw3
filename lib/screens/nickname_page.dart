@@ -33,6 +33,12 @@ class _NicknamePageState extends State<NicknamePage> {
     setState(() => _saving = true);
     try {
       await widget.onSubmitted(_controller.text.trim());
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save nickname')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

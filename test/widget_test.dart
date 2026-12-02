@@ -6,12 +6,16 @@ import 'package:bim493_hw3/main.dart';
 
 class FakeProfileStore implements ProfileStore {
   String? nickname;
+  bool failOnSave = false;
 
   @override
   Future<String?> getNickname() async => nickname;
 
   @override
-  Future<void> setNickname(String value) async => nickname = value;
+  Future<void> setNickname(String value) async {
+    if (failOnSave) throw Exception('disk full');
+    nickname = value;
+  }
 
   @override
   Future<String> getTag() async => '3f2a';
@@ -53,6 +57,30 @@ void main() {
 
     expect(find.text('Choose a nickname'), findsNothing);
     expect(find.text('Comment List'), findsOneWidget);
+  });
+
+  testWidgets('shows a SnackBar and stays put when saving fails', (
+    tester,
+  ) async {
+    final store = FakeProfileStore()..failOnSave = true;
+    await tester.pumpWidget(CommentApp(profileStore: store, tag: '3f2a'));
+
+    await tester.enterText(find.byType(TextFormField), 'Burak');
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+
+    expect(find.text('Could not save nickname'), findsOneWidget);
+    expect(find.text('Choose a nickname'), findsOneWidget);
+    // Button is enabled again so the user can retry.
+    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('startup error screen shows the error', (tester) async {
+    await tester.pumpWidget(StartupErrorApp(error: Exception('no network')));
+
+    expect(find.textContaining('Could not start the app.'), findsOneWidget);
+    expect(find.textContaining('no network'), findsOneWidget);
   });
 
   test('validateNickname enforces 1-30 trimmed characters', () {
