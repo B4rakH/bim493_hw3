@@ -26,12 +26,16 @@ class Message {
   factory Message.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? const <String, dynamic>{};
     final createdAt = data['createdAt'];
+    // Type checks instead of casts: one malformed document (e.g. edited in
+    // the Firebase Console) must not break the whole message list.
     return Message(
       id: doc.id,
-      text: data['text'] as String? ?? '',
-      sender: data['sender'] as String? ?? '',
-      tag: data['tag'] as String? ?? '',
+      text: _stringOrEmpty(data['text']),
+      sender: _stringOrEmpty(data['sender']),
+      tag: _stringOrEmpty(data['tag']),
       createdAt: createdAt is Timestamp ? createdAt.toDate() : null,
     );
   }
+
+  static String _stringOrEmpty(Object? value) => value is String ? value : '';
 }
