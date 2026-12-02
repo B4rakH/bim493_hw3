@@ -1,27 +1,60 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'data/profile_store.dart';
 import 'firebase_options.dart';
+import 'screens/nickname_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const CommentApp());
+
+  final profileStore = SharedPrefsProfileStore();
+  final nickname = await profileStore.getNickname();
+  final tag = await profileStore.getTag();
+
+  runApp(
+    CommentApp(profileStore: profileStore, initialNickname: nickname, tag: tag),
+  );
 }
 
-class CommentApp extends StatelessWidget {
-  const CommentApp({super.key});
+class CommentApp extends StatefulWidget {
+  const CommentApp({
+    super.key,
+    required this.profileStore,
+    required this.tag,
+    this.initialNickname,
+  });
+
+  final ProfileStore profileStore;
+  final String tag;
+  final String? initialNickname;
+
+  @override
+  State<CommentApp> createState() => _CommentAppState();
+}
+
+class _CommentAppState extends State<CommentApp> {
+  late String? _nickname = widget.initialNickname;
+
+  Future<void> _saveNickname(String nickname) async {
+    await widget.profileStore.setNickname(nickname);
+    setState(() => _nickname = nickname);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final nickname = _nickname;
     return MaterialApp(
       title: 'Comment List',
       debugShowCheckedModeBanner: false,
-      // Temporary placeholder; replaced by the nickname and chat screens later.
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Comment List')),
-        body: const Center(child: Text('Firebase initialized')),
-      ),
+      home: nickname == null
+          ? NicknamePage(tag: widget.tag, onSubmitted: _saveNickname)
+          // Temporary placeholder; replaced by the chat screen in Step 7.
+          : Scaffold(
+              appBar: AppBar(title: const Text('Comment List')),
+              body: Center(child: Text('Hello, $nickname #${widget.tag}')),
+            ),
     );
   }
 }
