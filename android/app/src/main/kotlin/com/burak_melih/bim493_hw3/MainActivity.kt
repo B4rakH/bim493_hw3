@@ -1,4 +1,4 @@
-package com.example.bim493_hw3
+package com.burak_melih.bim493_hw3
 
 import io.flutter.embedding.android.FlutterActivity
 
