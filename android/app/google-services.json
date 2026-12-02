@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "751525647471",
+    "project_id": "bim493-hw3-b4451",
+    "storage_bucket": "bim493-hw3-b4451.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:751525647471:android:1aaf59e48f2dd5cceda99a",
+        "android_client_info": {
+          "package_name": "com.burak_melih.bim493_hw3"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDsgd7Sac46uq6VExsqtZmBvf_dPyvMhwk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
